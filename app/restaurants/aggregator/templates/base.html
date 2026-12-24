@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Restaurant Aggregator{% endblock %}</title>
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;background:#f6f6f4;color:#222}
+ nav{background:#222;padding:12px 24px}nav a{color:#fff;margin-right:20px;text-decoration:none}
+ main{max-width:980px;margin:24px auto;padding:0 16px}
+ table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:8px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}
+ button,.btn{background:#2d6a4f;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;text-decoration:none;font-size:14px}
+ .btn.gray,button.gray{background:#777}.ok{color:#1b7a3a}.bad{color:#b3261e}.off{opacity:.55}
+ label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+ input,select,textarea{width:100%;padding:8px;box-sizing:border-box;border:1px solid #bbb;border-radius:6px;font-size:14px}
+ textarea{font-family:ui-monospace,monospace;font-size:12.5px}.err{background:#fde8e6;color:#b3261e;padding:10px;border-radius:6px}
+</style></head><body>
+{% if not request.headers.get('x-embedded') %}<nav><a href="/">💬 Chat</a><a href="/restaurants">🍽 Restaurants</a><a href="/admin">⚙ Admin: restaurants</a></nav>{% endif %}
+<main>{% block body %}{% endblock %}</main></body></html>

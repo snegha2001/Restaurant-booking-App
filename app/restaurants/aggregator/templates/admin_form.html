@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if r else 'Add' }} restaurant{% endblock %}
+{% block body %}
+<h2>{{ 'Edit ' ~ r.name if r else 'Add a restaurant' }}</h2>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form method="post">
+  <h3>1. Restaurant</h3>
+  <label>Name *</label><input name="name" required value="{{ v.name or '' }}">
+  <label>Cuisine</label><input name="cuisine" value="{{ v.cuisine or '' }}">
+  <label>Base URL *</label><input name="base_url" required placeholder="http://127.0.0.1:8003" value="{{ v.base_url or '' }}">
+  <label>Currency (3 letters)</label><input name="currency" maxlength="3" value="{{ v.currency or 'INR' }}">
+
+  <h3>2. Authentication</h3>
+  <label>Auth type</label>
+  <select name="auth_type">{% for t in auth_types %}<option {{ 'selected' if v.auth_type == t }}>{{ t }}</option>{% endfor %}</select>
+  <label>Auth header name (for api_key)</label><input name="auth_header" placeholder="X-API-Key" value="{{ v.auth_header or '' }}">
+  <label>Auth value (API key or token){{ ' - leave blank to keep the stored one' if r }}</label><input name="auth_value" type="password" autocomplete="off">
+
+  <h3>3. Formats</h3>
+  <label>Date format</label>
+  <select name="date_format">{% for label, code in date_formats %}<option value="{{ code }}" {{ 'selected' if v.date_format == code }}>{{ label }}</option>{% endfor %}</select>
+  <label>Price unit (major = 220 means 220 INR, minor = 22000 means paise)</label>
+  <select name="price_unit">{% for p in price_units %}<option {{ 'selected' if v.price_unit == p }}>{{ p }}</option>{% endfor %}</select>
+
+  <h3>4. Endpoints (paths on the restaurant API)</h3>
+  <p class="note">* required. Cancel booking is optional: leave it blank if the restaurant cannot cancel online.</p>
+  {% for op, label in endpoints %}
+  <label>{{ label }}{{ '' if op == 'cancel' else ' *' }}</label>
+  <input name="path_{{ op }}" placeholder="/{{ op }}" value="{{ v['path_' ~ op] or '' }}">
+  {% endfor %}
+
+  <h3>5. Advanced (optional)</h3>
+  <label>Full API mapping JSON. Leave blank to build it from the answers above. Use this only when the API is shaped differently (for example JSON-RPC or wrapped responses).</label>
+  <textarea name="api_mapping" rows="12" spellcheck="false">{{ mapping_text }}</textarea>
+  <p><button>Save</button> <a class="btn gray" href="/admin">Cancel</a></p>
+</form>
+{% endblock %}

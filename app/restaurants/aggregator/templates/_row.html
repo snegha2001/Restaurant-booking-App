@@ -1,0 +1,11 @@
+<tr id="row-{{ r.id }}" class="{{ '' if r.is_active else 'off' }}">
+  <td>{{ r.id }}</td><td><b>{{ r.name }}</b><br><small>{{ r.cuisine }}</small></td>
+  <td>{{ r.base_url }}</td><td>{{ r.auth_type }}</td><td>{{ r.currency }}</td>
+  <td>{{ 'Active' if r.is_active else 'Disabled' }}</td>
+  <td>
+    <a class="btn gray" href="/admin/{{ r.id }}/edit">Edit</a>
+    <button class="gray" hx-post="/admin/{{ r.id }}/toggle" hx-target="#row-{{ r.id }}" hx-swap="outerHTML">{{ 'Disable' if r.is_active else 'Enable' }}</button>
+    <button hx-post="/admin/{{ r.id }}/test" hx-target="#test-{{ r.id }}">Test connection</button>
+    <div id="test-{{ r.id }}"></div>
+  </td>
+</tr>

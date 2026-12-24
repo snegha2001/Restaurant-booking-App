@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ r.name if r else 'Restaurant' }}{% endblock %}
+{% block body %}
+<p><a href="/restaurants">&larr; All restaurants</a></p>
+{% if not r %}<p class="err">No restaurant with id {{ rid }}.</p>
+{% else %}
+<h2>{{ r.name }} <small style="color:#666;font-weight:400">{{ r.cuisine }}</small></h2>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+<h3>Check seats</h3>
+<form hx-post="/restaurants/{{ rid }}/availability" hx-target="#avail" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+  <div><label>Date</label><input type="date" name="date" value="{{ tomorrow }}" min="{{ today }}" required></div>
+  <div><label>Time</label><select name="time">{% for t in times %}<option {{ 'selected' if t == '19:00' }}>{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Guests</label><input type="number" name="guests" value="2" min="1" max="20" required></div>
+  <button>Check</button>
+</form>
+<div id="avail"></div>
+
+<h3>Menu <small>({{ menu|length }} items)</small></h3>
+{% if menu %}
+<p><button class="gray" onclick="f('all')">All</button> <button class="gray" onclick="f('veg')">Veg only</button></p>
+<table id="menu"><tr><th>ID</th><th>Item</th><th>Price</th><th></th></tr>
+{% for i in menu %}
+  <tr data-veg="{{ 'y' if i.veg else 'n' }}"><td>{{ i.id }}</td><td>{{ i.name }}</td>
+  <td>{{ '%.2f' % i.price }} {{ i.currency }}</td>
+  <td>{% if i.veg is true %}🟢 veg{% elif i.veg is false %}🔴 non-veg{% endif %}</td></tr>
+{% endfor %}</table>
+<script>function f(m){document.querySelectorAll('#menu tr[data-veg]').forEach(r=>r.style.display=(m==='veg'&&r.dataset.veg!=='y')?'none':'');}</script>
+{% endif %}
+{% endif %}
+{% endblock %}

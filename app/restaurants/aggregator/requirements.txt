@@ -1,0 +1,17 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+pymysql>=1.1
+cryptography>=42
+pydantic>=2.6
+httpx>=0.27
+mcp>=1.2,<2        # v2 renamed FastMCP; stay on 1.x
+jsonpath-ng>=1.6
+jinja2>=3.1
+langgraph>=1.0
+langchain-core>=1.0
+langchain-ollama>=1.0
+langchain-mcp-adapters>=0.3
+python-multipart>=0.0.9
+langgraph-checkpoint-sqlite>=2.0
+aiosqlite>=0.20

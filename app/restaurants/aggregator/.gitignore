@@ -1,0 +1,4 @@
+chat_memory.sqlite
+*.db
+.registry_seeded
+__pycache__/

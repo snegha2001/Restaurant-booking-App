@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Portal - Sign in</title>
+<style>
+  body { font: 15px system-ui, sans-serif; background: #f4f5f7; margin: 0; color: #1d1d1f; }
+  .card { background: #fff; max-width: 22rem; margin: 6rem auto; padding: 1.6rem; border-radius: 12px; box-shadow: 0 2px 12px #0001; }
+  h1 { font-size: 1.3rem; margin: 0 0 1rem; text-align: center; }
+  .tabs { display: flex; margin-bottom: 1rem; }
+  .tabs button { flex: 1; padding: .5rem; border: 0; background: #eee; cursor: pointer; }
+  .tabs button.on { background: #1d4ed8; color: #fff; }
+  label { display: block; margin-top: .7rem; font-size: .9rem; }
+  input { width: 100%; box-sizing: border-box; padding: .55rem; margin-top: .25rem; border: 1px solid #ccc; border-radius: 6px; }
+  button.go { width: 100%; margin-top: 1.1rem; padding: .6rem; border: 0; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 1rem; cursor: pointer; }
+  .msg { margin-top: .8rem; min-height: 1.2em; font-size: .9rem; }
+  .bad { color: #b00020; } .ok { color: #0a7a2f; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Restaurant Portal</h1>
+  <div class="tabs">
+    <button id="t-login">Log in</button>
+    <button id="t-register">Register</button>
+  </div>
+  <form id="login-form">
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="go">Log in</button>
+  </form>
+  <form id="register-form" hidden>
+    <label>Username (3-30 letters, numbers or _) <input name="username" autocomplete="username" required></label>
+    <label>Password (at least 6 characters) <input name="password" type="password" autocomplete="new-password" required></label>
+    <button class="go">Create account</button>
+  </form>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+const show = mode => {
+  const reg = mode === "register";
+  document.getElementById("login-form").hidden = reg;
+  document.getElementById("register-form").hidden = !reg;
+  document.getElementById("t-login").classList.toggle("on", !reg);
+  document.getElementById("t-register").classList.toggle("on", reg);
+  history.replaceState(null, "", reg ? "/register" : "/login");
+  document.getElementById("msg").textContent = "";
+};
+document.getElementById("t-login").onclick = () => show("login");
+document.getElementById("t-register").onclick = () => show("register");
+
+async function submit(form, url) {
+  const msg = document.getElementById("msg");
+  const body = Object.fromEntries(new FormData(form));
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await res.json().catch(() => ({}));
+  if (res.ok) { location.href = "/"; return; }
+  msg.className = "msg bad";
+  msg.textContent = j.error || "Something went wrong";
+}
+document.getElementById("login-form").onsubmit = e => { e.preventDefault(); submit(e.target, "/auth/login"); };
+document.getElementById("register-form").onsubmit = e => { e.preventDefault(); submit(e.target, "/auth/register"); };
+show(location.pathname === "/register" ? "register" : "login");
+</script>
+</body>
+</html>

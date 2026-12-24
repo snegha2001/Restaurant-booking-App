@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant</title>
+<style>
+  :root { --accent: #1d4ed8; --line: #e5e7eb; --muted: #6b7280; }
+  body { font: 15px system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1d1d1f; }
+  .topbar { background: #111827; color: #fff; display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; }
+  .topbar button, .topbar a { background: transparent; color: #fff; border: 1px solid #fff6; border-radius: 6px; padding: .3rem .7rem; text-decoration: none; cursor: pointer; font-size: .9rem; }
+  .topbar .spacer { flex: 1; }
+  .topbar .sw.on { background: #fff3; }
+  main { max-width: 70rem; margin: 1rem auto; padding: 0 1rem; }
+  .hero { background: #fff; border-radius: 12px; padding: 1.1rem 1.3rem; border-left: 8px solid var(--accent); box-shadow: 0 1px 6px #0001; }
+  .hero h1 { margin: 0; font-size: 1.5rem; }
+  .hero p { margin: .25rem 0 0; color: var(--muted); font-size: .9rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section { background: #fff; border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 1px 6px #0001; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { margin: 0 0 .7rem; font-size: 1.1rem; display: flex; align-items: center; gap: .5rem; }
+  h2 .count { background: var(--accent); color: #fff; font-size: .75rem; border-radius: 99px; padding: .05rem .5rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; margin-bottom: .6rem; }
+  label { display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); gap: .2rem; }
+  input, select { padding: .45rem .5rem; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; color: #111; }
+  input.qty { width: 4.2rem; }
+  input.search { width: 100%; box-sizing: border-box; margin-bottom: .6rem; }
+  button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font: inherit; }
+  button.ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font: inherit; }
+  button.danger { background: #fff; color: #b00020; border: 1px solid #b00020; border-radius: 6px; padding: .45rem .9rem; cursor: pointer; font: inherit; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; background: #f9fafb; }
+  .tag { display: inline-block; padding: .05rem .45rem; border-radius: 99px; font-size: .75rem; background: #e5e7eb; }
+  .tag.veg { background: #dcfce7; color: #166534; }
+  .tag.cancelled { background: #fee2e2; color: #991b1b; }
+  .tag.ok { background: #dbeafe; color: #1e40af; }
+  .msg { margin-top: .6rem; min-height: 1.2em; font-weight: 500; font-size: .92rem; }
+  .ok { color: #047857; } .bad { color: #b91c1c; }
+  .empty { color: var(--muted); padding: .8rem 0; }
+  .scroll { max-height: 22rem; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button onclick="history.back()">&larr; Back</button>
+  <a href="/">Portal home</a>
+  <span class="spacer"></span>
+  <a class="sw" id="sw-a" href="a">Restaurant A</a>
+  <a class="sw" id="sw-b" href="b">Restaurant B</a>
+  <a class="sw" id="sw-c" href="c">Restaurant C</a>
+</div>
+
+<main>
+  <div class="hero">
+    <h1 id="title"></h1>
+    <p id="note"></p>
+  </div>
+
+  <div class="grid">
+    <section>
+      <h2>Menu <span class="count" id="menu-count">0</span></h2>
+      <input class="search" id="search" placeholder="Search dishes">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Dish</th><th>Info</th><th>Price</th><th>Qty</th></tr></thead>
+          <tbody id="menu"></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:.6rem"><button class="ghost" id="load-menu">Reload menu</button></div>
+      <div class="msg" id="menu-msg"></div>
+    </section>
+
+    <section>
+      <h2>Book a table</h2>
+      <div class="row">
+        <label>Date <input type="date" id="date"></label>
+        <label>Time <select id="time"></select></label>
+        <label>Guests <input type="number" id="guests" min="1" max="20" value="2" style="width:4.5rem"></label>
+      </div>
+      <div class="row">
+        <label>Name <input id="name"></label>
+        <label>Phone <input id="phone"></label>
+      </div>
+      <div class="row">
+        <button class="ghost" id="check">Check seats</button>
+        <button class="primary" id="book">Book table</button>
+      </div>
+      <div class="msg" id="book-msg"></div>
+    </section>
+
+    <section class="wide">
+      <h2>Bookings <span class="count" id="bookings-count">0</span></h2>
+      <div class="row">
+        <label>Show bookings for <input type="date" id="bdate"></label>
+        <button class="ghost" id="refresh">Refresh</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Ref</th><th>Time</th><th>Name</th><th>Phone</th><th>Guests</th><th>Status</th></tr></thead>
+          <tbody id="bookings"></tbody>
+        </table>
+      </div>
+      <div class="msg" id="bookings-msg"></div>
+    </section>
+
+    <section class="wide">
+      <h2>My booking</h2>
+      <div class="row">
+        <label>Booking ref <input id="ref" placeholder="filled in after booking"></label>
+      </div>
+      <p class="muted" style="color:var(--muted);font-size:.9rem;margin:0 0 .6rem">
+        Order uses the quantities picked in the menu. Cancel uses the phone number entered in "Book a table".
+      </p>
+      <div class="row">
+        <button class="primary" id="order">Order selected dishes</button>
+        <button class="danger" id="cancel">Cancel booking</button>
+      </div>
+      <div class="row" style="margin-top:.6rem">
+        <label>Rating <select id="stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+        <label>Comment <input id="comment" size="30"></label>
+        <button class="ghost" id="feedback">Send feedback</button>
+      </div>
+      <div class="msg" id="mine-msg"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const ADAPTERS = {
+  a: {
+    title: "Restaurant A (Spice Garden)",
+    note: "REST API · X-API-Key · dates YYYY-MM-DD · prices in INR",
+    currency: "INR",
+    menu: async () => (await call("menu")).items.map(i => ({ id: i.id, name: i.name, price: i.price, info: i.veg ? "veg" : "" })),
+    seats: async (date, time, guests) => (await call(`tables/availability?date=${date}&time=${time}&guests=${guests}`)).free_seats,
+    book: async (date, time, guests, name, phone) =>
+      String((await call("reservations", "POST", { customer_name: name, phone, date, time, guests })).reservation_id),
+    bookings: async date => (await call(`reservations?date=${date}`)).reservations.map(r =>
+      ({ ref: String(r.id), time: r.time, name: r.customer_name, phone: r.phone, guests: r.guests, status: r.status })),
+    cancel: (ref, phone) => call(`reservations/${encodeURIComponent(ref)}/cancel`, "POST", { phone }),
+    order: (ref, lines) => call("orders", "POST", { reservation_id: Number(ref), items: lines.map(l => ({ item_id: l.id, qty: l.qty })) }),
+    feedback: (ref, stars, text) => call("feedback", "POST", { reservation_id: Number(ref), rating: stars, comment: text }),
+  },
+  b: {
+    title: "Restaurant B (Bella Trattoria)",
+    note: "RPC API · Bearer token · dates DD-MM-YYYY · prices in paise (shown in INR)",
+    currency: "INR",
+    menu: async () => (await call("api/v2/getMenu", "POST", {})).data.categories
+      .flatMap(c => c.dishes.map(d => ({ id: d.code, name: d.title, price: d.price_minor / 100, info: c.name }))),
+    seats: async (date, time, guests) =>
+      (await call("api/v2/checkSeats", "POST", { slot: slotB(date, time), party_size: guests })).data.seats_left,
+    book: async (date, time, guests, name, phone) =>
+      (await call("api/v2/reserve", "POST", { guest: { name, mobile: phone }, slot: slotB(date, time), party_size: guests })).data.booking_ref,
+    bookings: async date => (await call("api/v2/listBookings", "POST", { day: dmy(date, "-") })).data.bookings.map(b =>
+      ({ ref: b.ref, time: b.time, name: b.guest_name, phone: b.mobile, guests: b.party_size, status: b.state })),
+    cancel: (ref, phone) => call("api/v2/cancelBooking", "POST", { booking_ref: ref, mobile: phone }),
+    order: (ref, lines) => call("api/v2/placeOrder", "POST", { booking_ref: ref, lines: lines.map(l => ({ code: l.id, quantity: l.qty })) }),
+    feedback: (ref, stars, text) => call("api/v2/submitReview", "POST", { booking_ref: ref, stars, text }),
+  },
+  c: {
+    title: "Restaurant C",
+    note: "JSON-RPC API · no auth · dates DD/MM/YYYY HH:MM · prices in USD",
+    currency: "USD",
+    menu: async () => (await rpc("menu.list", {})).dishes
+      .map(d => ({ id: d.sku, name: d.label, price: Number(d.cost), info: d.vegetarian ? "veg" : "" })),
+    seats: async (date, time, guests) => (await rpc("seats.query", { when: slashC(date, time) })).free,
+    book: async (date, time, guests, name, phone) =>
+      (await rpc("booking.create", { when: slashC(date, time), people: guests, who: { name, phone } })).ref,
+    bookings: async date => (await rpc("booking.list", { day: date })).bookings.map(b =>
+      ({ ref: b.ref, time: b.time, name: b.who, phone: b.phone, guests: b.people, status: b.status })),
+    cancel: (ref, phone) => rpc("booking.cancel", { ref, phone }),
+    order: (ref, lines) => rpc("order.create", { ref, lines: lines.map(l => ({ sku: l.id, n: l.qty })) }),
+    feedback: (ref, stars, text) => rpc("feedback.add", { ref, score: stars, note: text }),
+  },
+};
+
+const slotB = (date, time) => ({ day: dmy(date, "-"), hour: time });
+const slashC = (date, time) => `${dmy(date, "/")} ${time}`;
+const dmy = (date, sep) => { const [y, m, d] = date.split("-"); return [d, m, y].join(sep); };
+
+async function call(path, method = "GET", body) {
+  const res = await fetch(`/api/${key}/${path}`, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.error || j.status === "error") {
+    const e = j.error || {};
+    throw new Error(e.message || j.message || `Request failed (HTTP ${res.status})`);
+  }
+  return j;
+}
+
+const rpc = (method, params) => call("rpc", "POST", { jsonrpc: "2.0", id: 1, method, params }).then(j => j.result);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const say = (id, text, ok) => { $(id).className = "msg " + (ok ? "ok" : "bad"); $(id).textContent = text; };
+const act = (id, fn) => async () => {
+  try { say(id, await fn(), true); } catch (e) { say(id, e.message, false); }
+};
+const mask = p => (p || "").length > 4 ? "*".repeat(p.length - 4) + p.slice(-4) : p;
+const todayISO = () => {
+  const t = new Date();
+  return [t.getFullYear(), String(t.getMonth() + 1).padStart(2, "0"), String(t.getDate()).padStart(2, "0")].join("-");
+};
+
+const last = location.pathname.replace(/\/+$/, "").split("/").pop();
+const key = ["a", "b", "c"].includes(last) ? last : "a";
+const cfg = ADAPTERS[key];
+let menu = [];
+let shown = [];
+
+const form = () => ({
+  date: $("date").value, time: $("time").value, guests: Number($("guests").value),
+  name: $("name").value.trim(), phone: $("phone").value.trim(),
+});
+
+function renderMenu() {
+  const q = $("search").value.trim().toLowerCase();
+  shown = menu.map((d, i) => ({ ...d, i })).filter(d => !q || d.name.toLowerCase().includes(q) || d.info.toLowerCase().includes(q));
+  $("menu").innerHTML = shown.map(d =>
+    `<tr><td>${esc(d.name)}</td><td>${d.info === "veg" ? '<span class="tag veg">veg</span>' : esc(d.info)}</td>` +
+    `<td>${Number(d.price).toFixed(2)} ${cfg.currency}</td>` +
+    `<td><input type="number" class="qty" min="0" max="50" value="0" data-i="${d.i}"></td></tr>`).join("");
+  $("menu-count").textContent = menu.length;
+}
+
+async function loadMenu() {
+  try {
+    menu = await cfg.menu();
+    renderMenu();
+    say("menu-msg", `${menu.length} dishes loaded`, true);
+  } catch (e) { say("menu-msg", e.message, false); }
+}
+
+async function loadBookings() {
+  const date = $("bdate").value;
+  try {
+    const list = (await cfg.bookings(date)).sort((a, b) => a.time.localeCompare(b.time));
+    $("bookings").innerHTML = list.map(b =>
+      `<tr><td>${esc(b.ref)}</td><td>${esc(b.time)}</td><td>${esc(b.name)}</td><td>${esc(mask(b.phone))}</td>` +
+      `<td>${esc(b.guests)}</td><td><span class="tag ${/cancel/i.test(b.status) ? "cancelled" : "ok"}">${esc(b.status)}</span></td></tr>`).join("");
+    $("bookings-count").textContent = list.length;
+    say("bookings-msg", list.length ? "" : `No bookings on ${date}`, true);
+  } catch (e) { say("bookings-msg", e.message, false); }
+}
+
+$("search").oninput = renderMenu;
+$("load-menu").onclick = loadMenu;
+$("refresh").onclick = loadBookings;
+$("bdate").onchange = loadBookings;
+
+$("check").onclick = act("book-msg", async () => {
+  const f = form();
+  const free = await cfg.seats(f.date, f.time, f.guests);
+  if (free < f.guests) throw new Error(`Only ${free} seats free at ${f.time}, not enough for ${f.guests}`);
+  return `${free} seats free at ${f.time} on ${f.date}`;
+});
+
+$("book").onclick = act("book-msg", async () => {
+  const f = form();
+  const ref = await cfg.book(f.date, f.time, f.guests, f.name, f.phone);
+  $("ref").value = ref;
+  $("bdate").value = f.date;
+  loadBookings();
+  return `Booked! Your reference is ${ref}`;
+});
+
+$("order").onclick = act("mine-msg", async () => {
+  const ref = $("ref").value.trim();
+  if (!ref) throw new Error("Enter a booking reference first");
+  const lines = [...document.querySelectorAll(".qty")]
+    .map(inp => ({ ...menu[Number(inp.dataset.i)], qty: Number(inp.value) }))
+    .filter(l => l.qty > 0);
+  if (!lines.length) throw new Error("Pick a quantity for at least one dish in the menu");
+  await cfg.order(ref, lines);
+  return `Order placed: ${lines.map(l => `${l.qty} x ${l.name}`).join(", ")}`;
+});
+
+$("cancel").onclick = act("mine-msg", async () => {
+  const ref = $("ref").value.trim();
+  const phone = $("phone").value.trim();
+  if (!ref) throw new Error("Enter a booking reference first");
+  await cfg.cancel(ref, phone);
+  loadBookings();
+  return `Booking ${ref} cancelled`;
+});
+
+$("feedback").onclick = act("mine-msg", async () => {
+  const ref = $("ref").value.trim();
+  if (!ref) throw new Error("Enter a booking reference first");
+  await cfg.feedback(ref, Number($("stars").value), $("comment").value);
+  return "Thanks, your feedback was saved";
+});
+
+$("title").textContent = cfg.title;
+$("note").textContent = cfg.note;
+document.title = cfg.title;
+document.documentElement.style.setProperty("--accent", { a: "#b45309", b: "#0d9488", c: "#4f46e5" }[key]);
+document.querySelector(".hero").style.borderLeftColor = `var(--accent)`;
+document.getElementById("sw-" + key).classList.add("on");
+$("time").innerHTML = Array.from({ length: 10 }, (_, i) => `<option>${String(i + 12).padStart(2, "0")}:00</option>`).join("");
+$("time").value = "19:00";
+$("date").value = todayISO();
+$("date").min = todayISO();
+$("bdate").value = todayISO();
+loadMenu();
+loadBookings();
+</script>
+</body>
+</html>

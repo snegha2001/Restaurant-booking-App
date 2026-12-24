@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Restaurants{% endblock %}
+{% block body %}
+<h2>Restaurants</h2>
+<p>Pick one to see its menu and check seats. Restaurants added or disabled in Admin show up here automatically.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+{% for r in rows %}
+  <div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px" class="{{ '' if r.is_active else 'off' }}">
+    <h3 style="margin:0 0 4px">{{ r.name }}</h3>
+    <div style="color:#666;margin-bottom:8px">{{ r.cuisine or '-' }} · {{ r.currency }}</div>
+    <small>{{ r.base_url }}<br>auth: {{ r.auth_type }}</small>
+    <p>{% if r.is_active %}<a class="btn" href="/restaurants/{{ r.id }}">View menu &amp; seats</a>
+       {% else %}<span class="bad">Disabled in admin</span>{% endif %}</p>
+  </div>
+{% else %}<p>No restaurants registered yet.</p>{% endfor %}
+</div>
+{% endblock %}

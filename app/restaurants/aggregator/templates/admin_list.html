@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block body %}
+<h2>Restaurants <a class="btn" style="float:right" href="/admin/new">+ Add restaurant</a></h2>
+<p>Changes apply immediately: the agent's MCP tools read this table on every call.</p>
+<table><tr><th>ID</th><th>Name</th><th>Base URL</th><th>Auth</th><th>Cur.</th><th>Status</th><th>Actions</th></tr>
+{% for r in rows %}{% include "_row.html" %}{% endfor %}</table>
+{% endblock %}

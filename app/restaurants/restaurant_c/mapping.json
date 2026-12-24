@@ -1,0 +1,32 @@
+{
+  "options": {"date_format": "%d/%m/%Y", "time_format": "%H:%M", "price_unit": "major"},
+  "errors": {"detect": "$.error", "code": "$.error.data", "message": "$.error.message"},
+  "operations": {
+    "menu": {"method": "POST", "path": "/rpc",
+             "body": {"jsonrpc": "2.0", "id": 1, "method": "menu.list", "params": {}},
+             "response": {"items_path": "$.result.dishes[*]",
+                          "fields": {"id": "$.sku", "name": "$.label", "price": "$.cost", "veg": "$.vegetarian"}}},
+    "availability": {"method": "POST", "path": "/rpc",
+             "body": {"jsonrpc": "2.0", "id": 1, "method": "seats.query",
+                      "params": {"when": "{{date}} {{time}}", "people": "{{guests}}"}},
+             "response": {"fields": {"available": null, "seats_left": "$.result.free"}}},
+    "book": {"method": "POST", "path": "/rpc",
+             "body": {"jsonrpc": "2.0", "id": 1, "method": "booking.create",
+                      "params": {"who": {"name": "{{customer_name}}", "phone": "{{phone}}"},
+                                 "when": "{{date}} {{time}}", "people": "{{guests}}"}},
+             "response": {"fields": {"reservation_id": "$.result.ref", "status": "$.result.state"}}},
+    "order": {"method": "POST", "path": "/rpc",
+             "body": {"jsonrpc": "2.0", "id": 1, "method": "order.create",
+                      "params": {"ref": "{{reservation_id}}",
+                                 "lines": {"$for": "items", "as": "it", "template": {"sku": "{{it.item_id}}", "n": "{{it.qty}}"}}}},
+             "response": {"fields": {"order_id": "$.result.order", "total": "$.result.amount", "status": "$.result.state"}}},
+    "cancel": {"method": "POST", "path": "/rpc",
+             "body": {"jsonrpc": "2.0", "id": 1, "method": "booking.cancel",
+                      "params": {"ref": "{{reservation_id}}", "phone": "{{phone}}"}},
+             "response": {"fields": {"reservation_id": "$.result.ref", "status": "$.result.state"}}},
+    "feedback": {"method": "POST", "path": "/rpc",
+             "body": {"jsonrpc": "2.0", "id": 1, "method": "feedback.add",
+                      "params": {"ref": "{{reservation_id}}", "score": "{{rating}}", "note": "{{comment}}"}},
+             "response": {"fields": {"id": "$.result.id", "status": "$.result.state"}}}
+  }
+}

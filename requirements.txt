@@ -1,0 +1,10 @@
+# chat backend
+fastapi>=0.115
+uvicorn[standard]>=0.30
+requests
+python-dotenv
+pydantic>=2.12
+# restaurant APIs
+sqlalchemy>=2.0.44
+pymysql>=1.1
+cryptography>=42
